@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  python-tests:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Verify CLI
+        run: |
+          python -m fenrir list-devices
+
+  build-arm64-payloads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install AArch64 cross-toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gcc-aarch64-linux-gnu
+
+      - name: Compile ARM64 payloads for configured devices
+        run: |
+          for dev in pacman tetris lg8n q25; do
+            make -C payloads/arm64 DEVICE="$dev" CROSS_COMPILE=aarch64-linux-gnu-
+          done
+
+      - name: Upload ARM64 payload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: arm64-payloads
+          path: payloads/arm64/build/**/payload.bin
+
+  build-arm32-payloads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ARM32 cross-toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential gcc-arm-linux-gnueabihf
+
+      - name: Compile all ARM32 (Kaeru) device configs
+        working-directory: payloads/arm32
+        run: bash scripts/build-all.sh

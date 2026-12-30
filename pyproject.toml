@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fenrir"
+version = "2.0.0"
+description = "MediaTek LittleKernel (LK) container toolkit, patch engine, and bare-metal ARM64/ARM32 payload framework"
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+fenrir = "fenrir.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["fenrir*"]
