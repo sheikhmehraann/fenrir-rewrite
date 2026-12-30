@@ -51,12 +51,6 @@ def apply_cert_bypass(
         if status is None or status:
             continue
 
-        if name != "lk":
-            raise RuntimeError(
-                f"Refusing to re-sign non-lk partition '{name}': "
-                "ASN.1 cert2 bypass is only valid for 'lk'."
-            )
-
         header_hash, image_hash = partition.compute_hashes()
         partition.cert2.data = build(bytes(partition.cert2.data), header_hash, image_hash)
         signed.append(name)
